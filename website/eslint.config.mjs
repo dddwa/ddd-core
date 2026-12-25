@@ -1,12 +1,15 @@
-import { configs } from '@nx/eslint-plugin'
 import eslintReact from '@eslint-react/eslint-plugin'
+import js from '@eslint/js'
 import jsxA11y from 'eslint-plugin-jsx-a11y-x'
-import * as jsonParser from 'jsonc-eslint-parser'
+import globals from 'globals'
 import ts from 'typescript-eslint'
 import baseConfig from '../eslint.config.mjs'
 import dateRules from '../eslint-rules/date-time.mjs'
 
 const __dirname = import.meta.dirname
+
+const scriptFiles = ['**/*.{js,jsx,cjs,mjs}']
+const sourceFiles = [...scriptFiles, '**/*.{ts,tsx,cts,mts}']
 
 export default [
     {
@@ -30,9 +33,11 @@ export default [
             'scripts/**',
         ],
     },
-    ...configs['flat/base'],
-    ...configs['flat/javascript'],
-    ...configs['flat/typescript'],
+    { files: sourceFiles, ...js.configs.recommended },
+    {
+        files: scriptFiles,
+        languageOptions: { parser: ts.parser, globals: { ...globals.browser, ...globals.node } },
+    },
     ...ts.configs.recommendedTypeChecked,
     // Also covers the hooks rules (rules-of-hooks, exhaustive-deps and the
     // React Compiler checks), so eslint-plugin-react-hooks isn't loaded too.
@@ -44,20 +49,9 @@ export default [
     {
         files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
         rules: {
-            '@nx/enforce-module-boundaries': [
-                'error',
-                {
-                    enforceBuildableLibDependency: true,
-                    allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?js$'],
-                    depConstraints: [
-                        {
-                            sourceTag: '*',
-                            onlyDependOnLibsWithTags: ['*'],
-                        },
-                    ],
-                },
-            ],
-            // Override or add rules here
+            '@typescript-eslint/adjacent-overload-signatures': 'error',
+            '@typescript-eslint/no-inferrable-types': 'error',
+            '@typescript-eslint/no-non-null-assertion': 'warn',
             '@typescript-eslint/consistent-type-exports': 'error',
             '@typescript-eslint/consistent-type-imports': 'error',
             '@typescript-eslint/no-unsafe-member-access': 'off',
@@ -78,50 +72,6 @@ export default [
             // These rules are expensive to run..
             '@typescript-eslint/restrict-template-expressions': 'error',
             '@typescript-eslint/no-misused-promises': 'error',
-        },
-    },
-    {
-        files: ['**/*.json'],
-        rules: {
-            '@nx/dependency-checks': [
-                'error',
-                {
-                    ignoredFiles: [
-                        '{projectRoot}/eslint.config.{js,cjs,mjs}',
-                        '{projectRoot}/vite.config.{js,ts,mjs,mts}',
-                        // Build-time only: the MDX compiler plugin and the route config
-                        // run inside Vite, so their imports are devDependencies.
-                        '{projectRoot}/vite-plugins/**',
-                        '{projectRoot}/app/routes.ts',
-                    ],
-                    ignoredDependencies: [
-                        'vite',
-                        '@react-router/dev',
-                        '@pandacss/dev',
-                        '@types/mdx', // `mdx/types` is a type-only import; nothing ships at runtime.
-                        'vitest',
-                        'read-excel-file', // Independent XLSX reader for tests only; keep out of production dependencies.
-                        'eslint', // RuleTester is development tooling, declared at the workspace root.
-                        'typescript-eslint', // Parser for typed date-rule regression tests, declared at the workspace root.
-                        '@testing-library/react',
-                        // Workspace libraries — Vite consumes source directly via pnpm symlinks,
-                        // so they don't need an Nx build target. The rule otherwise flags them as obsolete.
-                        '@ddd/conference-config',
-                    ],
-                },
-            ],
-        },
-        languageOptions: {
-            parser: jsonParser,
-        },
-    },
-    {
-        files: ['**/package.json'],
-        rules: {
-            '@nx/nx-plugin-checks': 'error',
-        },
-        languageOptions: {
-            parser: jsonParser,
         },
     },
     {
@@ -175,7 +125,7 @@ export default [
         },
     },
     {
-        files: ['*.json', '**/*.js', '**/*.mjs', '**/*.jsx', '**/*.json', 'eslint.config.js'],
+        files: scriptFiles,
         ...ts.configs.disableTypeChecked,
     },
     {

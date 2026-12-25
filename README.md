@@ -9,7 +9,7 @@ Real conferences live in **fork repos** (e.g. `dddwa/dddperth`) that embed this 
 ```bash
 corepack enable pnpm
 pnpm i
-pnpm nx d1-migrate-local website
+pnpm d1-migrate-local
 pnpm start
 ```
 
@@ -72,11 +72,11 @@ pnpm wrangler d1 execute devconf-example-voting-local --local --command \
 ## Nx commands
 
 ```bash
-pnpm nx dev website                # Dev server
-pnpm nx build website              # Production build
-pnpm nx lint website               # Lint
-pnpm nx d1-migrate-local website   # Apply D1 migrations locally
-pnpm nx parkui website add <name>  # Add a Park UI component
+pnpm dev                # Dev server
+pnpm build              # Production build
+pnpm lint               # Lint
+pnpm d1-migrate-local   # Apply D1 migrations locally
+pnpm parkui add <name>  # Add a Park UI component
 nx graph                           # Workspace dependency graph
 ```
 

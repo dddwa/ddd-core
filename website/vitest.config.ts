@@ -1,24 +1,15 @@
 import type { ConferenceBuildManifest } from '@ddd/conference-config'
-import fs from 'node:fs'
 import path from 'node:path'
 import svgr from 'vite-plugin-svgr'
 import { defineConfig } from 'vitest/config'
 import { conferenceBrandPlugin } from './vite-plugins/conference-brand.ts'
+import { conferenceDir } from './scripts/conference-dir.ts'
 
-// Found by looking, like vite.config.ts's wrangler directory, so a fork
-// (core/website/ with ../../conference/) needs no edit here.
-const buildManifestPath = [
-    path.resolve(import.meta.dirname, '..', '..', 'conference', 'build-manifest.ts'),
-    path.resolve(import.meta.dirname, '..', 'conference-stub', 'build-manifest.ts'),
-].find((file) => fs.existsSync(file))
-
-if (!buildManifestPath) {
-    throw new Error('No build manifest found — expected ../../conference/build-manifest.ts (fork) or ../conference-stub/build-manifest.ts (ddd-core standalone).')
+const { conferenceBuildManifest } = (await import(path.join(conferenceDir, 'build-manifest.ts'))) as {
+    conferenceBuildManifest: ConferenceBuildManifest
 }
-
-const { conferenceBuildManifest } = (await import(buildManifestPath)) as { conferenceBuildManifest: ConferenceBuildManifest }
 // The conference layer's own routes (see app/routes.ts) are tested with the app.
-const conferenceRoutes = path.relative(import.meta.dirname, path.join(path.dirname(buildManifestPath), 'routes'))
+const conferenceRoutes = path.relative(import.meta.dirname, path.join(conferenceDir, 'routes'))
 
 export default defineConfig({
     root: import.meta.dirname,

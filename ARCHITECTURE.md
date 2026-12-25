@@ -52,7 +52,7 @@ ddd-core/                    ← shared layer (its own repo)
 
 `conference-stub/` lives in `ddd-core` and serves two jobs:
 
-1. **Makes core runnable on its own.** A contributor cloning `ddd-core` can `pnpm i && pnpm nx dev website` and get DevConf Example. No fork required.
+1. **Makes core runnable on its own.** A contributor cloning `ddd-core` can `pnpm i && pnpm dev` and get DevConf Example. No fork required.
 2. **Seed for new forks.** `/new-conference` copies this folder as the starting point for a new fork's `/conference/`, then runs a substitution pass for name, domain, slug, etc.
 
 Because it's the seed, any change to the manifest contract, theme shape, or wrangler shape flows through to every new fork automatically — no parallel `templates/` folder to keep in sync.
