@@ -10,7 +10,7 @@ Every `pnpm nx <target> website` is now `pnpm <target>`. Forks no longer edit an
 2. **Move the visual baselines:** `git mv core/website/e2e/__screenshots__ conference/e2e/__screenshots__`. If the pull conflicts on them, keep yours in `conference/e2e/` and core's in `core/conference-stub/e2e/`.
 3. **Move your suite dates** out of `core/website/e2e/routes.ts` into `conference/e2e/settings.ts`, copied from the stub's. Then take core's `routes.ts`.
 4. **Delete** `nx.json`, `.nxignore`, `.gitattributes` (its rules covered `nx.json` and the stub, which now merges normally), `tsconfig.base.json`, your copy of `scripts/visual-regression.mjs`, and any Nx agent skills or MCP entries.
-5. **`pnpm-workspace.yaml`:** add `core` to `packages`. Core's tooling now installs from `core/package.json`, so remove the copies from your root `package.json`. Keep only `eslint`, `typescript` and whatever your own scripts use.
+5. **`pnpm-workspace.yaml`:** add `core` to `packages`. Core now declares all of its own tooling, so remove the copies from your root `package.json`. Keep only `eslint`, `typescript` and whatever your own scripts use.
 6. **`package.json` scripts:** copy them from core's, with `core/scripts/` in place of `scripts/`, `--filter '!ddd-core'` on `lint` and `typecheck`, and `"core:status": "node core/scripts/core-status.mjs"`.
 7. **`eslint.config.mjs`:** `export { default } from './core/eslint.config.mjs'`.
 8. **`conference/package.json`:** add the stub's `lint` and `typecheck` scripts. `conference/tsconfig.json`: drop `extends`.

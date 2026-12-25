@@ -195,7 +195,7 @@ The skills are **symlinks, not copies**, so the pull that changes how pulls work
 - keep `packageManager` and the scripts, with `core/scripts/` in place of `scripts/`
 - change `lint` and `typecheck` to `pnpm -r --filter '!ddd-core' run <name>`. `core` is a workspace package here, and without the filter its own `lint` script calls itself forever.
 - add `"core:status": "node core/scripts/core-status.mjs"`
-- cut `devDependencies` down to `eslint` and `typescript`, which `conference/` uses. Everything else installs from `core/package.json`.
+- cut `devDependencies` down to `eslint` and `typescript`, which `conference/` uses. Core's packages declare everything else.
 
 **`pnpm-workspace.yaml`** — copy core's, and replace `packages`:
 
