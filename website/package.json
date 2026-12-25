@@ -4,16 +4,16 @@
     "sideEffects": false,
     "type": "module",
     "scripts": {
-        "setup": "pnpm run setup:panda && pnpm run setup:routes && pnpm run setup:cf-types",
+        "setup": "node --run setup:panda && node --run setup:routes && node --run setup:cf-types",
         "setup:panda": "panda",
         "setup:routes": "react-router typegen",
         "setup:cf-types": "node scripts/wrangler-local.mjs types",
         "dev": "vite",
         "wrangler-dev": "node scripts/wrangler-local.mjs dev",
-        "build": "pnpm run setup && react-router build",
+        "build": "node --run setup && react-router build",
         "typecheck": "tsc --noEmit",
         "lint": "eslint .",
-        "test": "pnpm run build && pnpm run test:unit",
+        "test": "node --run build && node --run test:unit",
         "test:unit": "vitest run",
         "e2e": "playwright test --project=chromium --project=chromium-light",
         "e2e-visual": "playwright test e2e/visual.spec.ts",
@@ -27,8 +27,8 @@
         "d1-migrate-production": "node scripts/manifest-d1-migrate.mjs production",
         "release-staging": "node scripts/prepare-deploy-config.mjs staging && wrangler deploy",
         "release-production": "node scripts/prepare-deploy-config.mjs production && wrangler deploy",
-        "deploy-staging": "pnpm run build && pnpm run release-staging",
-        "deploy-production": "pnpm run build && pnpm run release-production"
+        "deploy-staging": "node --run build && node --run release-staging",
+        "deploy-production": "node --run build && node --run release-production"
     },
     "dependencies": {
         "@ark-ui/react": "^5.40.0",

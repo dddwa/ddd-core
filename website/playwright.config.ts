@@ -7,8 +7,8 @@ import { conferenceDir } from './scripts/conference-dir.ts'
 /**
  * Accessibility (axe) + focus-visible e2e suite (`pnpm e2e`). Scoped
  * to WCAG 2.1 AA checks on the key public routes — not a general functional
- * e2e suite. See core/website/A11Y_BACKLOG.md for known gaps and the
- * "Accessibility" section of the root CLAUDE.md for how this fits into CI.
+ * e2e suite. See website/A11Y_BACKLOG.md for known gaps and the
+ * "Accessibility" section of docs/testing.md for how this fits into CI.
  *
  * The dev server (not a build+preview) is used deliberately: this app is a
  * Cloudflare Worker via `@cloudflare/vite-plugin`, and `vite preview` doesn't
