@@ -15,7 +15,7 @@ ddd-core/                    ← shared layer (its own repo)
     app/theme/               token primitives (colors, durations, shadows, recipes)
     migrations/              D1 schema
     vite-plugins/            mdx-bundles, etc.
-    scripts/                 prepare-deploy-config, manifest-d1-migrate
+    scripts/                 conference-dir (finds the conference layer), deploy + D1 helpers
     panda.config.ts          reads theme via @conference/theme
     vite.config.ts           reads content paths + wrangler config via @conference/build-manifest
     tsconfig.json            defines @conference/* path aliases
@@ -30,9 +30,10 @@ ddd-core/                    ← shared layer (its own repo)
     content/                 pages/, blog/
     theme/                   example.theme.ts + example-light.theme.ts + index.ts
     wrangler/                local + staging + production with placeholder IDs
+    e2e/                     the suites' dates, and visual baselines in this theme
 
 <fork>/                      ← per-conference repo (e.g. dddperth/, dddadelaide/)
-  core/                      git subtree from ddd-core, never edited directly
+  core/                      git subtree from ddd-core; every edit here goes upstream
   conference/                this fork's content + config
     manifest.ts              runtime manifest: public, socials, brand, conferences
     build-manifest.ts        build manifest: theme refs, content paths, brand assets, deployment names
@@ -42,24 +43,26 @@ ddd-core/                    ← shared layer (its own repo)
     routes/                  optional fork-only routes, flat-routes naming (see below)
     theme/                   <slug>.theme.ts + <slug>-light.theme.ts + index.ts
     wrangler/                local.jsonc, staging.jsonc, production.jsonc
-  package.json               proxies pnpm/nx into core/
-  pnpm-workspace.yaml        core/website, core/libs/*, conference
-  tsconfig.json              extends core/tsconfig.base.json, overrides @conference/* paths
-  .gitattributes             core/conference-stub/** merge=ours
+    e2e/                     settings.ts (dates) + __screenshots__/ (visual baselines)
+  package.json               the same script names as core's, plus the fork's own
+  pnpm-workspace.yaml        core, core/website, core/libs/*, conference
+  eslint.config.mjs          re-exports core/eslint.config.mjs
+  AGENTS.md                  imports core/AGENTS.md, then adds what's specific to the fork
+  .claude/skills/            symlinks into core/.claude/skills/
 ```
 
 ## The two-purposes of `conference-stub/`
 
 `conference-stub/` lives in `ddd-core` and serves two jobs:
 
-1. **Makes core runnable on its own.** A contributor cloning `ddd-core` can `pnpm i && pnpm nx dev website` and get DevConf Example. No fork required.
+1. **Makes core runnable on its own.** A contributor cloning `ddd-core` can `pnpm i && pnpm dev` and get DevConf Example. No fork required.
 2. **Seed for new forks.** `/new-conference` copies this folder as the starting point for a new fork's `/conference/`, then runs a substitution pass for name, domain, slug, etc.
 
 Because it's the seed, any change to the manifest contract, theme shape, or wrangler shape flows through to every new fork automatically — no parallel `templates/` folder to keep in sync.
 
 ## How core finds the conference
 
-Core reads everything fork-specific through four path aliases defined in `website/tsconfig.json`:
+App code reads everything fork-specific through the `@conference/*` alias in `website/tsconfig.json`:
 
 | Alias | Resolves to | Contents |
 |---|---|---|
@@ -67,11 +70,11 @@ Core reads everything fork-specific through four path aliases defined in `websit
 | `@conference/build-manifest` | `<conference>/build-manifest.ts` | Build manifest. Importable from `vite.config.ts`, `panda.config.ts`, build scripts. Has Node-only fields. |
 | `@conference/theme` | `<conference>/theme/index.ts` | Theme barrel. Imported by `panda.config.ts`. Separated from `build-manifest` because Panda CJS-bundles `panda.config.ts` and that strips `import.meta`. |
 
-In `ddd-core` standalone, those aliases point at `../conference-stub/`. In a fork, the fork's `tsconfig.json` overrides them to point at the fork's own `./conference/`. Each repo only knows about one conference — there's no runtime switching.
+The alias lists two locations: a fork's `/conference/`, then `conference-stub/`. The fork's wins when it exists. Node code that runs before aliases apply (`vite.config.ts`, `vitest.config.ts`, `app/routes.ts`, `playwright.config.ts`, the scripts) asks `website/scripts/conference-dir.ts`, which checks the same two in the same order.
+
+So **no file in core is edited to suit a layout**, and a fork's `core/` can be byte-identical to this repo. `scripts/core-status.mjs` relies on that: any difference it reports is unsynced work, not setup.
 
 Content is deliberately *not* reached through an alias. Pages, posts and the blog authors YAML all come from the build manifest's `content.*` paths via the mdx-bundles Vite plugin (`virtual:mdx-bundles`, `virtual:blog-authors`), so one place decides where content lives — which is what lets the e2e suites swap in fixture blog content (see `vite.config.ts`).
-
-`vite.config.ts` and `panda.config.ts` are loaded by Node directly (before Vite's `resolve.tsconfigPaths` applies), so they import the build-manifest and theme barrel via relative paths. The `/new-conference` skill sets these paths when it scaffolds a fork.
 
 ## Manifest contract
 
@@ -84,9 +87,9 @@ Mixing the two ships `path.resolve` calls into the browser bundle, which fails a
 
 ## Wrangler
 
-Three jsonc files live in `conference/wrangler/`. All paths inside are relative to the wrangler file's location (e.g. `main: "../../core/website/workers/app.ts"` from a fork; `"../../website/workers/app.ts"` in `ddd-core` standalone since there's no `core/` prefix). The Nx `deploy` / `dev` targets pass `-c .../wrangler/<env>.jsonc` to wrangler.
+Three jsonc files live in `conference/wrangler/`. All paths inside are relative to the wrangler file's location (e.g. `main: "../../core/website/workers/app.ts"` from a fork; `"../../website/workers/app.ts"` in `ddd-core` standalone since there's no `core/` prefix). The deploy and D1 scripts pick the file for each environment.
 
-D1 database names are duplicated between the wrangler files and `build-manifest.ts` `deployment.d1DatabaseName`. The duplication is intentional — wrangler needs the names statically in JSON, and the Nx D1 migration scripts read them from the manifest. The `new-conference` skill keeps both in sync; if you edit by hand, change both.
+D1 database names are duplicated between the wrangler files and `build-manifest.ts` `deployment.d1DatabaseName`. The duplication is intentional — wrangler needs the names statically in JSON, and the D1 migration scripts read them from the manifest. The `new-conference` skill keeps both in sync; if you edit by hand, change both.
 
 ## What lives where, decision tree
 
@@ -104,6 +107,7 @@ D1 database names are duplicated between the wrangler files and `build-manifest.
 | A fork's mobile app (download page, the endpoints it polls) | `conference/routes/`. Core has no mobile-app support |
 | New manifest field | `core/libs/conference-config/src/manifest.ts` (interface) + every fork's `conference/manifest.ts` (value) |
 | D1 migration | `core/website/migrations/` (schema is core; data is per-fork at runtime) |
+| Dates and baselines for the e2e and visual suites | `conference/e2e/` |
 | Sessionize/Tito secret | env var (set per environment via `wrangler secret put`) |
 
 ### Fork-content extension points
@@ -125,17 +129,22 @@ When a new per-fork extension point is needed, the same pattern applies: add an 
 
 ## Scripts
 
+- `core/website/scripts/conference-dir.ts` — finds the conference layer in either layout.
+- `core/scripts/core-status.mjs` — what a fork has that core doesn't, and the reverse. `pnpm core:status` from a fork.
+- `core/scripts/visual-regression.mjs` — `pnpm vr`.
 - `core/website/scripts/prepare-deploy-config.mjs` — runs before `wrangler deploy` to merge env-specific vars from `conference/wrangler/<env>.jsonc` into the built worker config.
-- `core/website/scripts/manifest-d1-migrate.mjs` — reads D1 database name for the chosen env from `conference/manifest.ts` and shells out to `wrangler d1 migrations apply`. Lets `pnpm nx d1-migrate-{local,staging,production} website` work without hard-coding conference names in core.
+- `core/website/scripts/manifest-d1-migrate.mjs` — reads D1 database name for the chosen env from `conference/manifest.ts` and shells out to `wrangler d1 migrations apply`. Lets `pnpm d1-migrate-{local,staging,production}` work without hard-coding conference names in core.
 
 ## Skills
 
 Three skills automate the lifecycle:
 
 - `/new-conference` (in `.claude/skills/new-conference/`) — scaffolds a fork repo with `core/` as a git subtree. Copies `conference-stub/` as the seed for the fork's `/conference/`, then runs a substitution pass. No separate templates folder.
+- `/core-push` (in `.claude/skills/core-push/`) — takes a change made in a fork's `core/` upstream as a PR.
 - `/core-pull` (in `.claude/skills/core-pull/`) — pulls latest ddd-core into a fork via `git subtree pull` and verifies the build.
-- `/core-push` (in `.claude/skills/core-push/`) — upstreams a change made in a fork's `core/` back into ddd-core as a curated PR, leaving fork-local divergence (visual baselines, `nx.json` deletion, fork-shape config) behind.
 
-`/core-push` and `/core-pull` are a pair: work is built in a fork, pushed up, then pulled down by the other forks.
+A feature is usually built in a fork, where it can run against real content. Once it merges there, `/core-push` takes it upstream, and the other forks get it with `/core-pull`. Push soon after merging: when both sides change the same file, whoever pulls next has to untangle it.
+
+One-off steps for forks that predate a structural change are in `UPGRADING.md`.
 
 See each skill's `SKILL.md` for the full workflow.
