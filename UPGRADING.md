@@ -2,6 +2,17 @@
 
 One-off steps for forks that predate a structural change in core. `/core-pull` sends you here when a pull crosses one. Newest first.
 
+## ESLint to oxlint, TypeScript 7 (December 2026)
+
+From the fork's root:
+
+1. **`package.json` scripts:** set `lint` to `node core/scripts/lint.mjs` and `format` to `core/node_modules/.bin/oxfmt -c core/.oxfmtrc.json conference`. Core supplies both tools and their config.
+2. **`package.json` dependencies:** remove `eslint` and `prettier`, and set `typescript` to core's version.
+3. **`conference/package.json`:** remove the `lint` script.
+4. **Delete** `eslint.config.mjs`, `.prettierrc` and `.prettierignore`. Copy `core/.oxfmtrc.json` to the root so editors pick it up.
+
+`eslint-disable` comments still work, but new ones should say `oxlint-disable`.
+
 ## Playwright 1.66 and pnpm 12.31 (December 2026)
 
 1. **`.github/workflows/pr.yml`:** change the `visual-regression` image to `mcr.microsoft.com/playwright:v1.66.1-noble`.

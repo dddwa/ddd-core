@@ -12,7 +12,6 @@
         "wrangler-dev": "node scripts/wrangler-local.mjs dev",
         "build": "node --run setup && react-router build",
         "typecheck": "tsc --noEmit",
-        "lint": "eslint .",
         "test": "node --run build && node --run test:unit",
         "test:unit": "vitest run",
         "e2e": "playwright test --project=chromium --project=chromium-light",
