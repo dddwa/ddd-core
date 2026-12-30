@@ -57,6 +57,7 @@ Local secrets go in the conference layer's `wrangler/.dev.vars`. It's gitignored
 - Deploys, secrets, environments: `docs/deploy.md`
 - Adding a conference year: `docs/runbooks/new-year.md`
 - Voting: `docs/voting.md`
+- Competitions and surveys: `docs/hidden-forms.md`
 - Admin access and the sponsor portal: `website/ADMIN_SETUP.md`, `website/SPONSOR_PORTAL_SETUP.md`
 
 To see a date-gated feature (voting, CFP, tickets, agenda), use "Set Override" at `/admin/settings` rather than editing a year's dates. It only affects your own session.
