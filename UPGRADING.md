@@ -2,6 +2,12 @@
 
 One-off steps for forks that predate a structural change in core. `/core-pull` sends you here when a pull crosses one. Newest first.
 
+## Playwright 1.66 and pnpm 12.31 (December 2026)
+
+1. **`.github/workflows/pr.yml`:** change the `visual-regression` image to `mcr.microsoft.com/playwright:v1.66.1-noble`.
+2. **Root `package.json`:** set `packageManager` to core's. Change it in `mise.toml` too, if you have one.
+3. **WebKit baselines:** regenerate them with `pnpm vr --project visual-webkit-mobile --project visual-webkit-tablet --project visual-webkit-desktop --update-snapshots=all`. The new WebKit on Linux recognises `ui-sans-serif` and `system-ui`, so text falls back to a different font. Safari on Apple devices already did. The Chromium and Firefox baselines should still match.
+
 ## Nx removed, core made layout-agnostic (December 2026)
 
 Every `pnpm nx <target> website` is now `pnpm <target>`. Forks no longer edit anything under `core/` to make it fit. After pulling, from the fork's root:
